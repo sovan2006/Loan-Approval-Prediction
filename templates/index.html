@@ -148,6 +148,15 @@ input,select{
     color:#666;
 }
 
+.error-banner{
+    margin-bottom:20px;
+    padding:14px 16px;
+    border-radius:10px;
+    background:#FEE2E2;
+    color:#B91C1C;
+    border:1px solid #FCA5A5;
+}
+
 @media(max-width:768px){
     .form-grid{
         grid-template-columns:1fr;
@@ -165,7 +174,11 @@ input,select{
 <p>Check whether a loan application is likely to be approved.</p>
 </div>
 
-<form id="loanForm">
+{% if error_message %}
+<div class="error-banner">{{ error_message }}</div>
+{% endif %}
+
+<form id="loanForm" action="{{ url_for('predict') }}" method="POST">
 
 <div class="section">
 <h2>👤 Personal Details</h2>
@@ -174,12 +187,12 @@ input,select{
 
 <div class="form-group">
 <label>Age</label>
-<input type="number" id="age" min="18" max="100" required>
+<input type="number" id="age" name="age" min="18" max="100" required>
 </div>
 
 <div class="form-group">
 <label>Gender</label>
-<select id="gender">
+<select id="gender" name="gender">
 <option>Male</option>
 <option>Female</option>
 </select>
@@ -187,7 +200,7 @@ input,select{
 
 <div class="form-group">
 <label>Education</label>
-<select id="education">
+<select id="education" name="education">
 <option>High School</option>
 <option>Bachelor</option>
 <option>Master</option>
@@ -197,12 +210,12 @@ input,select{
 
 <div class="form-group">
 <label>Employment Experience</label>
-<input type="number" id="experience" min="0" required>
+<input type="number" id="experience" name="experience" min="0" required>
 </div>
 
 <div class="form-group">
 <label>Annual Income (₹)</label>
-<input type="number" id="income" min="0" required>
+<input type="number" id="income" name="income" min="0" required>
 </div>
 
 </div>
@@ -215,12 +228,12 @@ input,select{
 
 <div class="form-group">
 <label>Loan Amount (₹)</label>
-<input type="number" id="loanAmount" min="0" required>
+<input type="number" id="loanAmount" name="loan_amount" min="0" required>
 </div>
 
 <div class="form-group">
 <label>Loan Purpose</label>
-<select id="loanPurpose">
+<select id="loanPurpose" name="loan_purpose">
 <option>Personal</option>
 <option>Education</option>
 <option>Medical</option>
@@ -231,7 +244,7 @@ input,select{
 
 <div class="form-group">
 <label>Interest Rate (%)</label>
-<input type="number" id="interestRate" step="0.01" required>
+<input type="number" id="interestRate" name="interest_rate" step="0.01" required>
 </div>
 
 </div>
@@ -244,12 +257,12 @@ input,select{
 
 <div class="form-group">
 <label>Credit Score</label>
-<input type="number" id="creditScore" min="300" max="850" required>
+<input type="number" id="creditScore" name="credit_score" min="300" max="850" required>
 </div>
 
 <div class="form-group">
 <label>Previous Loan Default</label>
-<select id="previousDefault">
+<select id="previousDefault" name="previous_default">
 <option>No</option>
 <option>Yes</option>
 </select>
@@ -264,23 +277,29 @@ input,select{
 
 </form>
 
-<div class="prediction-card" id="resultCard">
+{% if prediction %}
+<div class="prediction-card" id="resultCard" style="display:block;">
 
 <h2>Prediction Result</h2>
 
-<div id="resultStatus"></div>
+<div id="resultStatus" class="{{ status_class }}">{{ prediction }}</div>
 
 <div class="confidence">
-<h3 id="probabilityTitle"></h3>
-<p id="confidence"></p>
+<h3 id="probabilityTitle">Prediction Confidence</h3>
+<p id="confidence">{{ confidence }}%</p>
 </div>
 
 <div class="reason">
 <h3>Reasons</h3>
-<ul id="reasonList"></ul>
+<ul id="reasonList">
+{% for reason in reasons %}
+<li>{{ reason }}</li>
+{% endfor %}
+</ul>
 </div>
 
 </div>
+{% endif %}
 
 <div class="footer">
 Built with ❤️ using HTML, CSS & JavaScript
@@ -288,79 +307,6 @@ Built with ❤️ using HTML, CSS & JavaScript
 
 </div>
 
-<script>
-
-document.getElementById("loanForm").addEventListener("submit", function(e){
-
-e.preventDefault();
-
-const creditScore =
-parseInt(document.getElementById("creditScore").value);
-
-const income =
-parseInt(document.getElementById("income").value);
-
-const previousDefault =
-document.getElementById("previousDefault").value;
-
-const resultCard =
-document.getElementById("resultCard");
-
-const resultStatus =
-document.getElementById("resultStatus");
-
-const confidence =
-document.getElementById("confidence");
-
-const probabilityTitle =
-document.getElementById("probabilityTitle");
-
-const reasonList =
-document.getElementById("reasonList");
-
-reasonList.innerHTML = "";
-
-if(
-creditScore >= 650 &&
 income >= 300000 &&
-previousDefault === "No"
-){
-
-resultStatus.className = "approved";
-resultStatus.innerHTML = "✅ Loan Approved";
-
-probabilityTitle.innerHTML = "Approval Probability";
-
-confidence.innerHTML = "89%";
-
-reasonList.innerHTML = `
-<li>Good credit score</li>
-<li>Stable income</li>
-<li>No previous loan default</li>
-`;
-
-}else{
-
-resultStatus.className = "rejected";
-resultStatus.innerHTML = "❌ Loan Rejected";
-
-probabilityTitle.innerHTML = "Rejection Probability";
-
-confidence.innerHTML = "91%";
-
-reasonList.innerHTML = `
-<li>Low credit score</li>
-<li>Income below eligibility criteria</li>
-<li>Previous loan default detected</li>
-`;
-
-}
-
-resultCard.style.display = "block";
-
-});
-
-</script>
-
 </body>
 </html>
