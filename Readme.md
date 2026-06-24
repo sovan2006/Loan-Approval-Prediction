@@ -207,7 +207,8 @@ Loan-Approval-Prediction
 
 # 📸 Application Screenshot
 
-<img width="100%" alt="Loan Approval Prediction App" src="https://loan-approval-prediction-1-74x5.onrender.com">
+<img width="943" height="812" alt="Screenshot 2026-06-25 at 12 21 53 AM" src="https://github.com/user-attachments/assets/d9885762-7f24-428a-953f-940905a1f7cc" />
+
 
 ---
 
